@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página de teste — Print Tela</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #172033;
+      background: #f4f6fb;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .hero {
+      min-height: 560px;
+      padding: 72px max(24px, calc((100vw - 980px) / 2));
+      color: #fff;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.22), transparent 24%),
+        linear-gradient(135deg, #6246d7, #8e6cf0 58%, #4e37b8);
+    }
+    .eyebrow {
+      display: inline-flex;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 { max-width: 700px; margin: 24px 0 14px; font-size: clamp(36px, 6vw, 62px); line-height: 1.04; letter-spacing: -0.045em; }
+    .hero p { max-width: 570px; color: rgba(255, 255, 255, 0.78); font-size: 17px; line-height: 1.6; }
+    main { width: min(980px, calc(100% - 48px)); margin: 0 auto; padding: 54px 0 100px; }
+    .section-title { margin: 0 0 10px; font-size: 28px; letter-spacing: -0.035em; }
+    .section-copy { margin: 0 0 30px; color: #697286; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      min-height: 210px;
+      padding: 24px;
+      border: 1px solid #e2e6ef;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(27, 38, 66, 0.07);
+    }
+    .card-icon { display: grid; width: 44px; height: 44px; place-items: center; color: #6549dc; border-radius: 12px; background: #efecff; font-size: 22px; }
+    .card h3 { margin: 18px 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: #7a8191; font-size: 13px; line-height: 1.55; }
+    #target-card { outline: 3px solid rgba(112, 87, 232, 0.18); }
+    .spacer { height: 950px; display: grid; place-items: center; color: #a3aaba; font-size: 13px; }
+    #offscreen-marker {
+      display: grid;
+      min-height: 330px;
+      place-items: center;
+      padding: 40px;
+      color: #fff;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #12816f, #38b795);
+      box-shadow: 0 18px 40px rgba(18, 129, 111, 0.24);
+      text-align: center;
+    }
+    #offscreen-marker strong { display: block; font-size: clamp(28px, 5vw, 46px); letter-spacing: -0.04em; }
+    #offscreen-marker span { display: block; margin-top: 12px; color: rgba(255, 255, 255, 0.76); }
+    .footer { padding: 40px 0; color: #969dac; text-align: center; font-size: 12px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .hero { min-height: 480px; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="eyebrow">Fixture de teste</span>
+    <h1>Uma página longa para testar capturas reais.</h1>
+    <p>O marcador verde fica bem abaixo da área visível. A captura de página inteira precisa incluí-lo, sem depender de rolagem manual.</p>
+  </header>
+
+  <main>
+    <h2 class="section-title">Elementos para selecionar</h2>
+    <p class="section-copy">Ative a extensão, escolha “Selecionar elemento” e clique em qualquer cartão.</p>
+    <section class="grid">
+      <article id="target-card" class="card">
+        <div class="card-icon">◈</div>
+        <h3>Card selecionável</h3>
+        <p>Este bloco tem bordas, sombra, gradiente no ícone e texto. Útil para comparar a imagem com o HTML exportado.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon">⌘</div>
+        <h3>Segundo cartão</h3>
+        <p>Conteúdo comum para verificar que a captura não limita a seleção ao primeiro elemento da página.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon">↗</div>
+        <h3>Terceiro cartão</h3>
+        <p>Mais um elemento independente, com espaçamento e tipografia próprios.</p>
+      </article>
+    </section>
+
+    <div class="spacer">Role a página: existe conteúdo real nesta área.</div>
+
+    <section id="offscreen-marker">
+      <div>
+        <strong>CONTEÚDO FORA DO SCROLL</strong>
+        <span>Se este bloco aparecer na captura, a página inteira foi renderizada corretamente.</span>
+      </div>
+    </section>
+
+    <div class="footer">Print Tela · página local de teste · sem envio de dados para servidores</div>
+  </main>
+
+  <script>
+    // Este harness existe somente para validar a extensão fora da Chrome Web Store.
+    window.__printTelaTest = {
+      captures: [],
+      codes: [],
+      messages: [],
+      listener: null,
+      shadow: null
+    };
+
+    const originalAttachShadow = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function (options) {
+      const root = originalAttachShadow.call(this, options);
+      if (this.id === 'print-tela-extension-root') window.__printTelaTest.shadow = root;
+      return root;
+    };
+
+    const originalToDataUrl = HTMLCanvasElement.prototype.toDataURL;
+    HTMLCanvasElement.prototype.toDataURL = function (...args) {
+      const result = originalToDataUrl.apply(this, args);
+      window.__printTelaTest.captures.push({
+        width: this.width,
+        height: this.height,
+        canvas: this,
+        dataUrl: result
+      });
+      return result;
+    };
+
+    const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    Object.defineProperty(HTMLTextAreaElement.prototype, 'value', {
+      configurable: true,
+      get() { return valueDescriptor.get.call(this); },
+      set(value) {
+        valueDescriptor.set.call(this, value);
+        if (this.id === 'capture-code') window.__printTelaTest.codes.push(value);
+      }
+    });
+
+    window.chrome = {
+      runtime: {
+        onMessage: {
+          addListener(listener) { window.__printTelaTest.listener = listener; }
+        },
+        sendMessage(message) {
+          window.__printTelaTest.messages.push(message);
+          return Promise.resolve({ ok: true, downloadId: 1 });
+        }
+      }
+    };
+
+    window.startPrintTelaTest = (type) => {
+      const test = window.__printTelaTest;
+      test.listener({
+        type,
+        options: { scale: '1' }
+      }, {}, (response) => {
+        test.lastResponse = response;
+      });
+    };
+  </script>
+  <script src="../lib/html2canvas.min.js"></script>
+  <script src="../content.js"></script>
+</body>
+</html>

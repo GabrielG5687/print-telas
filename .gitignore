@@ -1,0 +1,8 @@
+# Dependências locais
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Arquivos de teste ou capturas gerados durante o desenvolvimento
+test-output/
+*.log

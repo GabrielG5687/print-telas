@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard com rolagem interna — Print Tela</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { color: #263248; background: #fff; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .app { display: grid; grid-template-columns: 220px 1fr; width: 100%; height: 100vh; overflow: hidden; }
+    .sidebar { padding: 24px 18px; color: #fff; background: #171d2b; }
+    .sidebar strong { display: block; margin-bottom: 30px; font-size: 19px; }
+    .sidebar span { display: block; margin: 12px 0; color: #aab2c2; font-size: 12px; }
+    .main { display: flex; min-width: 0; min-height: 0; flex-direction: column; background: #f5f7fb; }
+    .topbar { display: flex; height: 64px; flex: 0 0 64px; align-items: center; padding: 0 28px; border-bottom: 1px solid #e5e8ef; background: #fff; font-size: 13px; font-weight: 700; }
+    .content { min-height: 0; flex: 1 1 auto; padding: 28px; overflow: auto; }
+    .content h1 { margin: 0 0 6px; font-size: 25px; letter-spacing: -0.03em; }
+    .content > p { margin: 0 0 24px; color: #7a8394; font-size: 12px; }
+    .table-card { overflow: hidden; border: 1px solid #e1e5ed; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(30, 42, 68, 0.06); }
+    .table-title { padding: 18px 20px; border-bottom: 1px solid #e8ebf1; font-size: 14px; font-weight: 750; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+    th { padding: 13px 20px; color: #828a99; background: #fafbfc; text-align: left; font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; }
+    td { height: 52px; padding: 10px 20px; overflow: hidden; border-top: 1px solid #edf0f4; text-overflow: ellipsis; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #fcfcfe; }
+    #offscreen-marker td { color: #fff; background: #14816f; font-weight: 800; }
+    #offscreen-marker td:first-child { width: 45%; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <strong>Dashboard</strong>
+      <span>Visão geral</span>
+      <span>Auditoria</span>
+      <span>Usuários</span>
+      <span>Configurações</span>
+    </aside>
+    <main class="main">
+      <header class="topbar">Ambiente de teste · rolagem interna</header>
+      <section class="content">
+        <h1>Auditoria de Acesso</h1>
+        <p>Esta tabela possui rolagem própria. O documento inteiro continua com a altura da viewport.</p>
+        <div class="table-card">
+          <div class="table-title">Histórico de acessos</div>
+          <table>
+            <thead>
+              <tr><th>Data/Hora</th><th>Usuário</th><th>Ação</th><th>Resultado</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const rows = document.querySelector('#rows');
+    for (let index = 1; index <= 60; index += 1) {
+      const row = document.createElement('tr');
+      if (index === 60) row.id = 'offscreen-marker';
+      row.innerHTML = `<td>27/11/2026 11:${String(index).padStart(2, '0')}</td><td>Usuário ${index}</td><td>${index === 60 ? 'CONTEÚDO FORA DO SCROLL INTERNO' : 'Login realizado'}</td><td>${index === 60 ? 'Capturado' : 'Permitido'}</td>`;
+      rows.appendChild(row);
+    }
+
+    window.__printTelaTest = { captures: [], codes: [], messages: [], listener: null, shadow: null };
+    const originalAttachShadow = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function (options) {
+      const root = originalAttachShadow.call(this, options);
+      if (this.id === 'print-tela-extension-root') window.__printTelaTest.shadow = root;
+      return root;
+    };
+
+    const originalToDataUrl = HTMLCanvasElement.prototype.toDataURL;
+    HTMLCanvasElement.prototype.toDataURL = function (...args) {
+      const result = originalToDataUrl.apply(this, args);
+      window.__printTelaTest.captures.push({ width: this.width, height: this.height, canvas: this, dataUrl: result });
+      return result;
+    };
+
+    const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    Object.defineProperty(HTMLTextAreaElement.prototype, 'value', {
+      configurable: true,
+      get() { return valueDescriptor.get.call(this); },
+      set(value) {
+        valueDescriptor.set.call(this, value);
+        if (this.id === 'capture-code') window.__printTelaTest.codes.push(value);
+      }
+    });
+
+    window.chrome = {
+      runtime: {
+        onMessage: { addListener(listener) { window.__printTelaTest.listener = listener; } },
+        sendMessage(message) {
+          window.__printTelaTest.messages.push(message);
+          return Promise.resolve({ ok: true, downloadId: 1 });
+        }
+      }
+    };
+
+    window.startPrintTelaTest = (type) => {
+      const test = window.__printTelaTest;
+      test.listener({ type, options: { scale: '1' } }, {}, (response) => {
+        test.lastResponse = response;
+      });
+    };
+  </script>
+  <script src="../lib/html2canvas.min.js"></script>
+  <script src="../content.js"></script>
+</body>
+</html>

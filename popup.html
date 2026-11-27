@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Print Tela</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <div class="brand-mark" aria-hidden="true">
+        <img src="icons/icon512.png" alt="">
+      </div>
+      <div class="header-copy">
+        <h1>Print Tela</h1>
+        <p>Imagem e código, do seu jeito.</p>
+      </div>
+      <span class="version">v1.0.4</span>
+    </header>
+
+    <section class="modes" aria-label="Modos de captura">
+      <button id="select-element" class="mode-card mode-card--element" type="button">
+        <span class="mode-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m4.5 4 14.2 8.1-6.4 1.3-1.2 6.2L4.5 4Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="m13.2 13.7 4.1 4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="mode-copy">
+          <strong>Selecionar elemento</strong>
+          <small>Clique em um card, div, imagem ou qualquer bloco.</small>
+        </span>
+        <span class="mode-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+
+      <button id="capture-page" class="mode-card mode-card--page" type="button">
+        <span class="mode-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 3v5h5M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="mode-copy">
+          <strong>Página inteira</strong>
+          <small>Captura todo o conteúdo, mesmo fora da tela.</small>
+        </span>
+        <span class="mode-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+    </section>
+
+    <section class="settings" aria-labelledby="settings-title">
+      <div class="section-heading">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m9.7 3.6.5-1.1h3.6l.5 1.1.6.3 1.2-.2 1.8 3.1-.8.9v1.2l.8.9-1.8 3.1-1.2-.2-.6.3-.5 1.1h-3.6l-.5-1.1-.6-.3-1.2.2-1.8-3.1.8-.9V8.7l-.8-.9 1.8-3.1 1.2.2.6-.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="12" cy="9.7" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M4.4 13.2v3.3l1.7 1v1.9l3.4 1.2 1.6-1 1.8 1 3.4-1.2v-1.9l1.7-1v-3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2 id="settings-title">Preferências</h2>
+        </div>
+        <span class="heading-line" aria-hidden="true"></span>
+      </div>
+
+      <div class="preference-row">
+        <span class="preference-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="13" rx="2.2" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M8.5 20h7M12 17v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="preference-copy">
+          <strong>Resolução</strong>
+          <small id="resolution-label">Automática (até 2x)</small>
+        </span>
+        <span class="select-control">
+          <select id="capture-scale" aria-label="Resolução da captura">
+            <option value="auto">Automática (até 2x)</option>
+            <option value="1">1x — arquivo menor</option>
+            <option value="2">2x — mais nítido</option>
+          </select>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+
+      <label class="toggle-row" for="auto-download">
+        <span class="preference-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="preference-copy">
+          <strong>Baixar ao capturar</strong>
+          <small>Salva automaticamente PNG e HTML.</small>
+        </span>
+        <input id="auto-download" type="checkbox">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+      <span class="shortcut"><kbd>Esc</kbd> cancela a seleção</span>
+      <button id="open-help" class="help-button" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M9.7 9a2.4 2.4 0 1 1 3.7 2c-.9.5-1.4 1-1.4 2M12 16.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        Como usar
+      </button>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
